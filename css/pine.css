@@ -22,10 +22,10 @@
 
 /* Tags: secondary browsing, keeping the six main navigation items unchanged. */
 .article-tags .pine-tag-link{display:inline-flex;background:#e6f3e9;color:#287a50;border-radius:4px;padding:2px 7px;font-size:12px;text-decoration:none;align-items:center;gap:5px}
-.pine-tag-cloud{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0}
-.pine-tag-cloud .pine-tag-link{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border:1px solid #d3e7db;border-radius:8px;color:#24664b;background:#f0f7f2;text-decoration:none;font-weight:500}
+.pine-tag-cloud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:24px 0}
+.pine-tag-cloud .pine-tag-link{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:13px 14px;border:1px solid #d3e7db;border-radius:8px;color:#24664b;background:#f0f7f2;text-decoration:none;font-weight:500}.pine-tag-cloud .pine-tag-link>span{min-width:0;overflow-wrap:anywhere}.pine-tag-cloud .pine-tag-link small{flex:none;min-width:26px;text-align:center;padding:2px 6px;border-radius:12px;background:#e1eee5;color:#476b54}
 .pine-tag-link small{color:#67766d;font-size:12px}.pine-tag-link:hover,.pine-tag-link:focus-visible{background:#d7ebde;text-decoration:none}
 .tag-toolbar{display:flex;flex-wrap:wrap;gap:16px;margin:12px 0 22px;font-size:14px}.tag-browse{color:#287a50}
 .tag-directory-link{display:flex!important;justify-content:space-between;align-items:center;color:#287a50!important}.tag-directory-link span{color:#788780;font-size:12px}
 .tag-results{margin:12px 0 30px}.tag-result-row{gap:10px}.tag-result-category{font-size:12px;color:#728276;white-space:nowrap}
-@media(max-width:600px){.tag-result-category{display:none}.pine-tag-cloud{gap:8px}.pine-tag-cloud .pine-tag-link{padding:7px 10px}}
+@media(max-width:1000px){.pine-tag-cloud{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.tag-result-category{display:none}.pine-tag-cloud{gap:8px}.pine-tag-cloud .pine-tag-link{padding:10px;font-size:13px}}@media(max-width:340px){.pine-tag-cloud{grid-template-columns:1fr}}
