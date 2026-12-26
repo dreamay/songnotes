@@ -19,3 +19,13 @@
 .mark img{width:100%;height:100%;object-fit:contain;border-radius:7px}
 
 .mermaid-preview{overflow:auto;margin:1rem 0}.mermaid-preview svg{max-width:100%;height:auto}.katex-display{overflow-x:auto;overflow-y:hidden;padding:.4rem 0}.footnotes{font-size:.9em;border-top:1px solid var(--line, #e7e8e4);margin-top:2rem}
+
+/* Tags: secondary browsing, keeping the six main navigation items unchanged. */
+.article-tags .pine-tag-link{display:inline-flex;background:#e6f3e9;color:#287a50;border-radius:4px;padding:2px 7px;font-size:12px;text-decoration:none;align-items:center;gap:5px}
+.pine-tag-cloud{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0}
+.pine-tag-cloud .pine-tag-link{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border:1px solid #d3e7db;border-radius:8px;color:#24664b;background:#f0f7f2;text-decoration:none;font-weight:500}
+.pine-tag-link small{color:#67766d;font-size:12px}.pine-tag-link:hover,.pine-tag-link:focus-visible{background:#d7ebde;text-decoration:none}
+.tag-toolbar{display:flex;flex-wrap:wrap;gap:16px;margin:12px 0 22px;font-size:14px}.tag-browse{color:#287a50}
+.tag-directory-link{display:flex!important;justify-content:space-between;align-items:center;color:#287a50!important}.tag-directory-link span{color:#788780;font-size:12px}
+.tag-results{margin:12px 0 30px}.tag-result-row{gap:10px}.tag-result-category{font-size:12px;color:#728276;white-space:nowrap}
+@media(max-width:600px){.tag-result-category{display:none}.pine-tag-cloud{gap:8px}.pine-tag-cloud .pine-tag-link{padding:7px 10px}}
