@@ -76,6 +76,10 @@
 .landing .guestbook-panel{padding:24px 30px;margin:28px 0 0;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
 @media(max-width:600px){.landing .guestbook-panel{padding:18px}}
 
+/* Keep appearance independently at the right edge of the header.
+   Narrow screens keep the toggle visible while primary navigation can scroll. */
+header:has(.pine-color-toggle:not([hidden])) .topnav{min-width:0;overflow-x:auto;scrollbar-width:none}
+header:has(.pine-color-toggle:not([hidden])) .topnav::-webkit-scrollbar{display:none}
 /* The light color palette stays unchanged. Dark appearance is opt-in. */
 .pine-color-toggle{flex:none;display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);padding:0}
 .pine-color-toggle:hover{color:var(--accent);border-color:var(--accent)}
