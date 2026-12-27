@@ -14,6 +14,34 @@ if(menuBtn&&side){
 }
 document.querySelectorAll('.text figure.highlight').forEach(f=>{let lang=[...f.classList].find(x=>x!=='highlight')||'text';let bar=document.createElement('div');bar.className='codebar';let label=document.createElement('span');label.textContent=lang==='plaintext'?'TEXT':lang==='pine-diagram'?'MERMAID':lang.toUpperCase();let btn=document.createElement('button');btn.className='copy';btn.textContent=t('copy_code');btn.type='button';btn.onclick=async()=>{const data=f.querySelector('.code pre')?.innerText||f.querySelector('pre')?.innerText||'';const ok=await copyText(data);btn.textContent=ok?t('copied'):t('copy_manual');setTimeout(()=>btn.textContent=t('copy_code'),1500)};bar.append(label,btn);f.prepend(bar)});
 
+
+// Keep the control out of sight until the page has been scrolled.
+const backToTop = document.querySelector('.pine-back-to-top');
+if (backToTop) {
+ const update = () => {
+  const pastThreshold = window.scrollY > 320;
+  backToTop.hidden = !pastThreshold && document.activeElement !== backToTop;
+ };
+ let pending = false;
+ const schedule = () => {
+  if (pending) return;
+  pending = true;
+  window.requestAnimationFrame(() => { pending = false; update(); });
+ };
+ window.addEventListener('scroll', schedule, {passive:true});
+ window.addEventListener('pageshow', schedule);
+ backToTop.addEventListener('blur', schedule);
+ backToTop.addEventListener('click', () => {
+  if (document.activeElement === backToTop) {
+   document.querySelector('header .brand')?.focus({preventScroll:true});
+  }
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({top:0, behavior:reduced ? 'instant' : 'smooth'});
+  schedule();
+ });
+ update();
+}
+
 const folderBtn=document.querySelector('#toggle-groups');const folders=[...document.querySelectorAll('.sidebar .group')];if(folderBtn){const update=()=>{let all=folders.length>0&&folders.every(g=>g.open);folderBtn.textContent=all?t('collapse_all'):t('expand_all');folderBtn.setAttribute('aria-expanded',String(all));};folderBtn.addEventListener('click',()=>{let all=folders.length>0&&folders.every(g=>g.open);folders.forEach(g=>g.open=!all);update();});folders.forEach(g=>g.addEventListener('toggle',update));update();}
 
 async function copyText(value){
