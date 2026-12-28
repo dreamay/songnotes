@@ -194,7 +194,38 @@ if(share)share.addEventListener('click',async()=>{const url=share.dataset.url;tr
  const ok=await copyText(url);share.textContent=ok?t('link_copied'):t('copy_address');setTimeout(()=>share.textContent=t('share'),1800);});
 const copyLink=document.querySelector('.copy-link');
 if(copyLink)copyLink.addEventListener('click',async()=>{const ok=await copyText(copyLink.dataset.url);copyLink.textContent=ok?t('copied'):t('copy_address');setTimeout(()=>copyLink.textContent=t('copy_link'),1800);});
-const view=document.querySelector('#busuanzi_value_page_pv');if(view){const count=async(method)=>{const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),20000);try{const r=await fetch('https://bsz.iirose.cn/api',{method,headers:{'x-bsz-referer':location.origin+location.pathname},credentials:'omit',signal:ctrl.signal});if(!r.ok)throw Error('counter offline');const v=await r.json();if(!v.success||!Number.isFinite(v.data?.page_pv))throw Error('invalid count');return v.data.page_pv;}finally{clearTimeout(timer)}};count('POST').catch(()=>count('GET')).then(n=>view.textContent=n.toLocaleString(document.documentElement.lang || 'zh-CN')).catch(()=>view.textContent=t('unavailable'));}
+// SONGBLOG_SITE_PV_V1: one report serves both the page and site counters.
+const view=document.querySelector('#busuanzi_value_page_pv');
+const siteView=document.querySelector('#busuanzi_value_site_pv');
+if((view||siteView)&&!window.__songblogSitePvStarted){
+  window.__songblogSitePvStarted=true;
+  const fields=[['page_pv',view],['site_pv',siteView]].filter(([,el])=>el);
+  const count=async(method)=>{
+    const ctrl=new AbortController();
+    const timer=setTimeout(()=>ctrl.abort(),20000);
+    try{
+      const r=await fetch('https://bsz.iirose.cn/api',{method,headers:{'x-bsz-referer':location.origin+location.pathname},credentials:'omit',signal:ctrl.signal});
+      if(!r.ok)throw Error('counter offline');
+      const v=await r.json();
+      if(!v.success||typeof v.data!=='object'||v.data===null)throw Error('invalid count');
+      return v.data;
+    }finally{clearTimeout(timer)}
+  };
+  const show=(data,pending)=>pending.filter(([field,el])=>{
+    const n=data[field];
+    if(!Number.isSafeInteger(n)||n<0)return true;
+    el.textContent=n.toLocaleString(document.documentElement.lang||'zh-CN');
+    return false;
+  });
+  // Only POST once. A failed POST may have been recorded by the service;
+  // a fallback must be GET (read-only), never a second reporting request.
+  (async()=>{
+    let pending=fields;
+    try{pending=show(await count('POST'),pending)}catch{}
+    if(pending.length){try{pending=show(await count('GET'),pending)}catch{}}
+    pending.forEach(([,el])=>{el.textContent=t('unavailable')});
+  })();
+}
 
 const mermaidSrc=document.currentScript?.dataset.mermaidSrc;
 if(mermaidSrc)import(mermaidSrc).then(async({default:mermaid})=>{
