@@ -190,7 +190,9 @@ header .themebadge:focus-visible,.text .sitefooter a:focus-visible{outline:2px s
 .sitefooter-with-pv>.footer-identity+span{margin-left:auto}
 @media(max-width:600px){.sitefooter-with-pv>.footer-identity+span{margin-left:0;flex-basis:100%}}
 .sitefooter .pine-site-pv{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.sitefooter.sitefooter-pv-only{justify-content:flex-start;margin-top:32px;padding-top:15px}
+/* Follow the main content width, including when the directory is collapsed. */
+.sitefooter{container-type:inline-size;flex-wrap:wrap;overflow-wrap:anywhere}
+@container (max-width:560px){.sitefooter-with-pv>.footer-identity+span{margin-left:0;flex-basis:100%}}
 
 /* Whole directory collapse sits beside category controls; the collapsed rail uses its own grid track. */
 .pine-directory-toggle{display:none;flex:none;width:28px;height:28px;padding:0;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--muted);place-items:center}
