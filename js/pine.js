@@ -152,29 +152,32 @@ if(menuBtn&&side){
  side.addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false);});
 }
 // Desktop reading preference never changes the separate mobile drawer.
-const directoryToggle=document.querySelector('.pine-directory-toggle');
+const directoryCollapse=document.querySelector('.pine-directory-collapse');
+const directoryExpand=document.querySelector('.pine-directory-expand');
+const directoryRail=document.querySelector('.pine-directory-rail');
 const directoryLayout=document.querySelector('.layout');
-if(directoryToggle&&directoryLayout&&side){
+if(directoryCollapse&&directoryExpand&&directoryRail&&directoryLayout&&side){
  const key='pine-directory-collapsed';
  const desktop=window.matchMedia('(min-width:731px)');
  let collapsed=false;
  try{collapsed=localStorage.getItem(key)==='true';}catch{}
  const apply=()=>{
-   const hide=desktop.matches&&collapsed;
-   if(hide&&side.contains(document.activeElement))directoryToggle.focus();
+   const active=document.activeElement, hide=desktop.matches&&collapsed;
    directoryLayout.classList.toggle('directory-collapsed',hide);
-   const label=t(hide?'expand_directory':'collapse_directory');
-   directoryToggle.setAttribute('aria-expanded',String(!hide));
-   directoryToggle.setAttribute('aria-label',label);
-   directoryToggle.title=label;
+   directoryCollapse.hidden=!desktop.matches||hide;
+   directoryRail.hidden=!hide;
+   if(hide&&side.contains(active))directoryExpand.focus();
+   else if(!hide&&desktop.matches&&active===directoryExpand)directoryCollapse.focus();
+   else if(!desktop.matches&&(active===directoryExpand||active===directoryCollapse))menuBtn?.focus();
  };
- directoryToggle.hidden=false;
- directoryToggle.addEventListener('click',()=>{
+ const setCollapsed=value=>{
    if(!desktop.matches)return;
-   collapsed=!collapsed;
+   collapsed=value;
    try{localStorage.setItem(key,String(collapsed));}catch{}
    apply();
- });
+ };
+ directoryCollapse.addEventListener('click',()=>setCollapsed(true));
+ directoryExpand.addEventListener('click',()=>setCollapsed(false));
  desktop.addEventListener('change',()=>{
    if(desktop.matches&&side.classList.contains('open')){
      side.classList.remove('open');
