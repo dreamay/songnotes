@@ -190,12 +190,12 @@ header .themebadge:focus-visible,.text .sitefooter a:focus-visible{outline:2px s
 /* Optional site PV: align with the copyright/brand and preserve the original credits. */
 .sitefooter.sitefooter-with-pv{align-items:center;flex-wrap:wrap;gap:8px 16px}
 .sitefooter .footer-identity{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;min-width:0}
-.sitefooter-with-pv>.footer-identity+span{margin-left:auto}
-@media(max-width:600px){.sitefooter-with-pv>.footer-identity+span{margin-left:0;flex-basis:100%}}
+.pine-footer-right{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;margin-left:auto;min-width:0}
+@media(max-width:600px){.pine-footer-right{margin-left:0;flex-basis:100%}}
 .sitefooter .pine-site-pv{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 /* Follow the main content width, including when the directory is collapsed. */
 .sitefooter{container-type:inline-size;flex-wrap:wrap;overflow-wrap:anywhere}
-@container (max-width:560px){.sitefooter-with-pv>.footer-identity+span{margin-left:0;flex-basis:100%}}
+@container (max-width:560px){.pine-footer-right{margin-left:0;flex-basis:100%}}
 
 /* Whole directory collapse sits beside category controls; the collapsed rail uses its own grid track. */
 .pine-directory-toggle{display:none;flex:none;width:28px;height:28px;padding:0;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--muted);place-items:center}
@@ -282,5 +282,6 @@ body.pine-overlay-active{overflow:hidden}
 .pine-image-link{display:block;max-width:100%;cursor:zoom-in}
 .pine-image-link:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:5px}
 .sitefooter.pine-footer-full{align-items:center;flex-wrap:wrap;gap:8px 16px}
-.pine-rss{font-weight:550}
+.pine-rss{display:inline-flex;align-items:center;gap:4px;font-weight:400;white-space:nowrap}
+.pine-rss svg{flex:none}
 #busuanzi_value_page_pv,#busuanzi_value_site_pv{display:inline-block;min-inline-size:3.5ch;font-variant-numeric:tabular-nums}
