@@ -12,7 +12,10 @@
 .links-grid .friend-card{display:flex;align-items:center;gap:10px}.friend-icon{display:grid;place-items:center;position:relative;flex:0 0 34px;width:34px;height:34px;border-radius:8px;overflow:hidden;background:#e9f5ee;color:#237646;font-weight:700;font-size:15px}.friend-icon img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;margin:0!important;border-radius:7px!important}.friend-content{flex:1;min-width:0}.friend-content p{overflow-wrap:anywhere}
 .resources-grid .feature-card{padding:16px 18px;min-height:100px;position:relative}.resources-grid .feature-card b{font-size:16px;padding-right:26px}.resources-grid .feature-card p{font-size:13px;line-height:1.55;margin:5px 0 0!important}.resources-grid .feature-card .arrow{position:absolute;font-size:0;right:16px;top:13px;margin:0}.resources-grid .feature-card .arrow:after{content:'↗';font-size:15px;color:#17804e}@media(max-width:600px){.resources-grid .feature-card{min-height:0;padding:12px 15px}}
 .archive-pins{padding:0 16px 10px;border:1px solid #dcece1;background:#f9fcfa;border-radius:10px;margin:10px 0 24px}.archive-pins h2{color:#287a50;margin-top:12px!important}.archive-pins .archive-row:last-child{border-bottom:0}
-.post-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:20px}.post-gallery img{width:100%;height:auto;border-radius:7px}.article-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}.article-tags span{background:#e6f3e9;color:#287a50;border-radius:4px;padding:2px 7px;font-size:12px}
+.post-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:20px}.post-gallery img{width:100%;height:auto;border-radius:7px}.post-meta{flex-direction:column;align-items:flex-start;gap:8px;padding-bottom:18px}
+.article-byline{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 0;min-width:0;line-height:1.55;overflow-wrap:anywhere}
+.article-byline>span+span::before{content:"·";margin:0 7px;color:var(--muted)}
+.article-tags{display:flex;gap:6px;flex-wrap:wrap;max-width:100%;margin:0;line-height:1.4}.article-tags>span{background:#e6f3e9;color:#287a50;border-radius:4px;padding:3px 7px;font-size:12px;overflow-wrap:anywhere}
 @media(max-width:730px){.text table:not(.highlight table){display:block;overflow-x:auto;max-width:100%}.text iframe,.text video{max-width:100%}.themebadge{display:none}}
 .pinned-card{border-color:#c9e3d0}.pinned-card .pin-label{display:inline-flex;color:#297747;background:#e6f3e9;border-radius:4px;padding:2px 7px;font-size:11px;font-weight:600;margin-bottom:8px}.pinned-card b{font-size:17px}.pinned-card a{color:inherit}
 
@@ -21,7 +24,7 @@
 .mermaid-preview{overflow:auto;margin:1rem 0}.mermaid-preview svg{max-width:100%;height:auto}.katex-display{overflow-x:auto;overflow-y:hidden;padding:.4rem 0}.footnotes{font-size:.9em;border-top:1px solid var(--line, #e7e8e4);margin-top:2rem}
 
 /* Tags: secondary browsing, keeping the six main navigation items unchanged. */
-.article-tags .pine-tag-link{display:inline-flex;background:#e6f3e9;color:#287a50;border-radius:4px;padding:2px 7px;font-size:12px;text-decoration:none;align-items:center;gap:5px}
+.article-tags .pine-tag-link{display:inline-flex;background:#e6f3e9;color:#287a50;border-radius:4px;padding:3px 7px;font-size:12px;text-decoration:none;align-items:center;gap:5px;min-width:0;overflow-wrap:anywhere}
 .pine-tag-cloud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:24px 0}
 .pine-tag-cloud .pine-tag-link{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:13px 14px;border:1px solid #d3e7db;border-radius:8px;color:#24664b;background:#f0f7f2;text-decoration:none;font-weight:500}.pine-tag-cloud .pine-tag-link>span{min-width:0;overflow-wrap:anywhere}.pine-tag-cloud .pine-tag-link small{flex:none;min-width:26px;text-align:center;padding:2px 6px;border-radius:12px;background:#e1eee5;color:#476b54}
 .pine-tag-link small{color:#67766d;font-size:12px}.pine-tag-link:hover,.pine-tag-link:focus-visible{background:#d7ebde;text-decoration:none}
@@ -138,7 +141,7 @@ header:has(.pine-color-toggle:not([hidden])) .topnav::-webkit-scrollbar{display:
 [data-pine-theme="dark"] .tile .tag,
 [data-pine-theme="dark"] .feature-card .chip,
 [data-pine-theme="dark"] .pinned-card .pin-label,
-[data-pine-theme="dark"] .article-tags span,
+[data-pine-theme="dark"] .article-tags>span,
 [data-pine-theme="dark"] .article-tags .pine-tag-link{background:var(--sel);color:var(--accent)}
 [data-pine-theme="dark"] .sectionhead a,
 [data-pine-theme="dark"] .feature-card .arrow,
