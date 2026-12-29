@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="/pine.svg"><meta name="robots" content="noindex,follow"><link rel="canonical" href="https://hexo.mxsong.com/blog/doris-starrocks-clickhouse/"><meta name="description" content="转载整理 Doris、StarRocks、ClickHouse 三款分析型数据库的架构、模型、写入、查询及生态对比，并提示原文性能估算和版本差异。"><title>有人问你：Doris vs StarRocks vs ClickHouse：新一代MPP引擎的终极对决 · 松果博客</title><script>try{if(localStorage.getItem("pine-color-scheme")==="dark")document.documentElement.dataset.pineTheme="dark"}catch{}</script><link rel="stylesheet" href="/css/pine.css?rev=20261229-3">
+
+<link rel="alternate" type="application/rss+xml" title="松果博客" href="/index.xml">
+</head>
+<body style="--pine-hero-url: url('/pine-hero.svg')">
+  <header><button class="mobile" type="button" aria-label="菜单" aria-controls="pine-directory" aria-expanded="false">☰</button><a class="brand" href="/"><span class="mark"><svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M32 7c-3 8-15 13-20 24-7 15 5 26 20 26s27-11 20-26C47 20 35 15 32 7Z" fill="currentColor" opacity=".14"/><path d="M32 7c-3 8-15 13-20 24-7 15 5 26 20 26s27-11 20-26C47 20 35 15 32 7Z" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/><path d="M25 20l7 5 7-5M16 30l8 6 8-6 8 6 8-6M15 41l9 6 8-6 8 6 9-6M24 51l8 5 8-5" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>松果博客</a><nav class="topnav"><a class="" href="/">主页</a><a class="active" aria-current="page" href="/blog/">博客</a><a class="" href="/tags/">标签</a><a class="" href="/projects/">项目</a><a class="" href="/archive/">归档</a><a class="" href="/links/">友链</a><a class="" href="/about/">关于</a></nav><button class="pine-header-search" type="button" aria-label="搜索" title="搜索" aria-controls="pine-directory" aria-expanded="false" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></button><a class="themebadge" href="https://github.com/dreamay/hexo-theme-pine" rel="noopener noreferrer">Pine Theme</a><button class="pine-color-toggle" type="button" aria-label="深色模式" aria-pressed="false" title="切换到深色模式" hidden><svg class="pine-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13.35A8.6 8.6 0 0 1 10.65 3.1 8.6 8.6 0 1 0 20.9 13.35Z"/></svg><svg class="pine-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93 6.34 6.34m11.32 11.32 1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button></header>
+
+  <div class="layout ">
+    <div class="pine-directory-rail" hidden><button class="pine-directory-toggle pine-directory-expand" type="button" aria-label="展开目录" title="展开目录" aria-controls="pine-directory" aria-expanded="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path class="pine-directory-arrow" d="m16 9-3 3 3 3"/></svg></button></div>
+    <aside class="sidebar" id="pine-directory"><div class="directory-head"><div class="bookname">博客目录</div><button id="toggle-groups" class="toggle-groups" aria-label="展开或折叠全部分类">全部展开</button><button class="pine-directory-toggle pine-directory-collapse" type="button" aria-label="收起目录" title="收起目录" aria-controls="pine-directory" aria-expanded="true" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path class="pine-directory-arrow" d="m16 9-3 3 3 3"/></svg></button></div><div class="bookmeta">93 篇笔记 · 按主题组织</div><label class="search">⌕ <input id="filter" type="search" placeholder="搜索标题、正文和代码" aria-label="搜索标题、正文和代码" data-index-url="/pine-search.json"></label><section class="pine-search-results" hidden aria-label="搜索结果"><p class="pine-search-status" role="status"></p><ul class="pine-search-list"></ul></section><a class="" href="/blog/">⌂ 博客首页</a><a class="tag-directory-link " href="/tags/"># 文章标签 <span>38</span></a><details class="group" ><summary>AI智能体<span>1</span></summary><a class="postlink " href="/blog/ai-agents-2027-which-to-use/" title="2027 年 AI 智能体怎么选？9 款主流产品价格与场景对比">2027 年 AI 智能体怎么选？9 款主流产品价格与场景对比</a></details><details class="group" open><summary>BigData<span>15</span></summary><a class="postlink " href="/blog/sqlparser-layered-refactoring/" title="袋鼠云的 SQLParser 解析器分层改造">袋鼠云的 SQLParser 解析器分层改造</a><a class="postlink " href="/blog/data-warehouse-layer-design/" title="数据仓库分层设计：ODS/DWD/DWS/ADS 到底该怎么划边界？">数据仓库分层设计：ODS/DWD/DWS/ADS 到底该怎么划边界？</a><a class="postlink current" href="/blog/doris-starrocks-clickhouse/" title="有人问你：Doris vs StarRocks vs ClickHouse：新一代MPP引擎的终极对决">有人问你：Doris vs StarRocks vs ClickHouse：新一代MPP引擎的终极对决</a><a class="postlink " href="/blog/paimon-evolution/" title="当流计算邂逅数据湖：Paimon 的前生今世">当流计算邂逅数据湖：Paimon 的前生今世</a><a class="postlink " href="/blog/distributed-compute-engines-comparison/" title="五款常用的大数据计算引擎多维度对比，看看哪个更适合你！">五款常用的大数据计算引擎多维度对比，看看哪个更适合你！</a><a class="postlink " href="/blog/database-normalization/" title="数据库三范式">数据库三范式</a><a class="postlink " href="/blog/lsm-tree/" title="LSM-Tree：基线数据、增量数据与存储引擎的读写原理">LSM-Tree：基线数据、增量数据与存储引擎的读写原理</a><a class="postlink " href="/blog/high-availability-reliability/" title="高可用与高可靠">高可用与高可靠</a><a class="postlink " href="/blog/open-table-formats-lakehouse/" title="一文聊透开放表格式和开放数据Lakehouse">一文聊透开放表格式和开放数据Lakehouse</a><a class="postlink " href="/blog/hive-tpc-h-orc/" title="Hive使用数据集TPC-H，并将数据转换为orc格式">Hive使用数据集TPC-H，并将数据转换为orc格式</a><a class="postlink " href="/blog/docker-hadoop-hive-apple-m1-macbookpro/" title="Docker搭建Hadoop环境和Hive数据库-Apple M1 MacBookPro">Docker搭建Hadoop环境和Hive数据库-Apple M1 MacBookPro</a><a class="postlink " href="/blog/mpp/" title="MPP架构">MPP架构</a><a class="postlink " href="/blog/post-c7bfee514a/" title="分布式架构的相关重要概念">分布式架构的相关重要概念</a><a class="postlink " href="/blog/datax-mysql-postgresql/" title="Datax同步mysql至postgresql">Datax同步mysql至postgresql</a><a class="postlink " href="/blog/elasticsearch/" title="Elasticsearch安装踩坑总结">Elasticsearch安装踩坑总结</a></details><details class="group" ><summary>ChatGPT<span>1</span></summary><a class="postlink " href="/blog/chatgpt-academic/" title="chatgpt_academic">chatgpt_academic</a></details><details class="group" ><summary>Docker<span>2</span></summary><a class="postlink " href="/blog/post-0dfbe902b8/" title="Docker 常用命令">Docker 常用命令</a><a class="postlink " href="/blog/windows-wsl2-docker/" title="Windows子系统(WSL2)中自定义安装docker并换源">Windows子系统(WSL2)中自定义安装docker并换源</a></details><details class="group" ><summary>Git<span>2</span></summary><a class="postlink " href="/blog/git/" title="git命令">git命令</a><a class="postlink " href="/blog/github-gitee-incorrect-username-or-password-access-token/" title="github/gitee提交代码时密码输错不能上传的解决方法Incorrect username or password ( access token )">github/gitee提交代码时密码输错不能上传的解决方法Incorrect username or password ( access token )</a></details><details class="group" ><summary>Go<span>1</span></summary><a class="postlink " href="/blog/go/" title="初试Go">初试Go</a></details><details class="group" ><summary>Hexo<span>7</span></summary><a class="postlink " href="/blog/pine-theme-guide/" title="Pine 主题安装与使用指南：从零搭建 Hexo 博客">Pine 主题安装与使用指南：从零搭建 Hexo 博客</a><a class="postlink " href="/blog/post-7b126e7c27/" title="不蒜子无法使用的问题">不蒜子无法使用的问题</a><a class="postlink " href="/blog/github/" title="从七牛云过期域名中下载文件并部署到github">从七牛云过期域名中下载文件并部署到github</a><a class="postlink " href="/blog/hexo-google/" title="hexo博客被Google和百度收录">hexo博客被Google和百度收录</a><a class="postlink " href="/blog/hexo-2/" title="hexo博客域名解析">hexo博客域名解析</a><a class="postlink " href="/blog/hexo-github-coding/" title="hexo博客同时托管到github和coding">hexo博客同时托管到github和coding</a><a class="postlink " href="/blog/hexo/" title="Hexo常用部署命令总结（持续更新）">Hexo常用部署命令总结（持续更新）</a></details><details class="group" ><summary>Hugo<span>1</span></summary><a class="postlink " href="/blog/pine-hugo-theme-guide/" title="Pine 主题安装与使用指南：从零搭建 Hugo 博客">Pine 主题安装与使用指南：从零搭建 Hugo 博客</a></details><details class="group" ><summary>Java<span>8</span></summary><a class="postlink " href="/blog/jmeter/" title="Jmeter">Jmeter</a><a class="postlink " href="/blog/jdk/" title="JDK 下载">JDK 下载</a><a class="postlink " href="/blog/jdk-2/" title="一键安装jdk脚本">一键安装jdk脚本</a><a class="postlink " href="/blog/jar/" title="jar包下载不下来">jar包下载不下来</a><a class="postlink " href="/blog/java/" title="Java基础-内部类">Java基础-内部类</a><a class="postlink " href="/blog/java-3/" title="Java基础-接口">Java基础-接口</a><a class="postlink " href="/blog/java-2/" title="Java基础-引用类型操作符">Java基础-引用类型操作符</a><a class="postlink " href="/blog/java-appletviewer/" title="&quot;Java设计环境和警告:不能读取AppletViewer的属性&quot;">&quot;Java设计环境和警告:不能读取AppletViewer的属性&quot;</a></details><details class="group" ><summary>Linux<span>11</span></summary><a class="postlink " href="/blog/curl/" title="curl">curl</a><a class="postlink " href="/blog/post-f16a00d612/" title="文件字符集格式转换">文件字符集格式转换</a><a class="postlink " href="/blog/post-73d3ae1faf/" title="自动清理脚本">自动清理脚本</a><a class="postlink " href="/blog/io/" title="查看磁盘IO命令">查看磁盘IO命令</a><a class="postlink " href="/blog/post-0dfbe902b8-2/" title="Linux 常用命令">Linux 常用命令</a><a class="postlink " href="/blog/post-3dcd6747f5/" title="硬盘常用操作">硬盘常用操作</a><a class="postlink " href="/blog/post-af86e20fc5/" title="配置集群免密">配置集群免密</a><a class="postlink " href="/blog/ntp/" title="NTP服务">NTP服务</a><a class="postlink " href="/blog/ping-name-or-service-not-known/" title="虚拟机ping报错Name or service not known">虚拟机ping报错Name or service not known</a><a class="postlink " href="/blog/centos-gcc/" title="centos更新gcc版本">centos更新gcc版本</a><a class="postlink " href="/blog/centos7-cmake-v2-8-12-2-v3-14-5/" title="Centos7 cmake 版本升级（由 v2.8.12.2 升级至 v3.14.5）">Centos7 cmake 版本升级（由 v2.8.12.2 升级至 v3.14.5）</a></details><details class="group" ><summary>MacOS<span>4</span></summary><a class="postlink " href="/blog/xxx-app-xxx/" title="xxx.app 已损坏，无法打开，你应该将它移到废纸篓/打不开 xxx，因为它来自身份不明的开发者解决方法">xxx.app 已损坏，无法打开，你应该将它移到废纸篓/打不开 xxx，因为它来自身份不明的开发者解决方法</a><a class="postlink " href="/blog/macbook/" title="Macbook显示文件已损坏">Macbook显示文件已损坏</a><a class="postlink " href="/blog/post-8733b8feaf/" title="软件下载">软件下载</a><a class="postlink " href="/blog/post-fa5851eb33/" title="黑苹果">黑苹果</a></details><details class="group" ><summary>Markdown<span>2</span></summary><a class="postlink " href="/blog/markdownpad2/" title="MarkDownPad2注册码">MarkDownPad2注册码</a><a class="postlink " href="/blog/markdown/" title="Markdown简明语法">Markdown简明语法</a></details><details class="group" ><summary>MySQL<span>7</span></summary><a class="postlink " href="/blog/mysql-linux-performance-tuning/" title="MySQL在Linux环境下的性能调优与故障诊断完全指南">MySQL在Linux环境下的性能调优与故障诊断完全指南</a><a class="postlink " href="/blog/mysql/" title="MySQL主备集群断电后无法启动修复">MySQL主备集群断电后无法启动修复</a><a class="postlink " href="/blog/mysql-3/" title="MySQL入门知识点">MySQL入门知识点</a><a class="postlink " href="/blog/windows-mysql-104510541820/" title="Windows下Mysql免安装版出现的常见错误（1045,1054,1820）">Windows下Mysql免安装版出现的常见错误（1045,1054,1820）</a><a class="postlink " href="/blog/mysql-2/" title="MySQL搭建主从">MySQL搭建主从</a><a class="postlink " href="/blog/mysqldump-csv/" title="mysqldump导出csv数据">mysqldump导出csv数据</a><a class="postlink " href="/blog/is-not-allowed-to-connect-to-this-mysql-server/" title="is not allowed to connect to this MySQL server">is not allowed to connect to this MySQL server</a></details><details class="group" ><summary>Python<span>4</span></summary><a class="postlink " href="/blog/linux-python/" title="Linux Python 环境移植">Linux Python 环境移植</a><a class="postlink " href="/blog/python-tar-xz/" title="安装 Python.tar.xz">安装 Python.tar.xz</a><a class="postlink " href="/blog/python/" title="Python资源大全中文版">Python资源大全中文版</a><a class="postlink " href="/blog/jupyter-notebook/" title="修改Jupyter Notebook的启动目录">修改Jupyter Notebook的启动目录</a></details><details class="group" ><summary>StarRocks<span>3</span></summary><a class="postlink " href="/blog/starrocks-1000-questions/" title="StarRocks 一千问（持续更新）">StarRocks 一千问（持续更新）</a><a class="postlink " href="/blog/mpp-pipeline-vs-grouped-execution-vs-stage-by-stage/" title="MPP Pipeline VS Grouped Execution VS Stage By Stage">MPP Pipeline VS Grouped Execution VS Stage By Stage</a><a class="postlink " href="/blog/starrocks/" title="StarRocks安装部署">StarRocks安装部署</a></details><details class="group" ><summary>Web 开发<span>2</span></summary><a class="postlink " href="/blog/iis/" title="使用IIS实现域名跳转">使用IIS实现域名跳转</a><a class="postlink " href="/blog/html/" title="html入门知识点">html入门知识点</a></details><details class="group" ><summary>Win10<span>6</span></summary><a class="postlink " href="/blog/windows/" title="Windows常用的一些软件">Windows常用的一些软件</a><a class="postlink " href="/blog/wsl2-ip-xshell/" title="wsl2静态IP与Xshell连接">wsl2静态IP与Xshell连接</a><a class="postlink " href="/blog/win10-docker/" title="win10安装docker">win10安装docker</a><a class="postlink " href="/blog/win10-hyper-v/" title="win10没有Hyper-v的解决方法">win10没有Hyper-v的解决方法</a><a class="postlink " href="/blog/post-23f26fa7da/" title="软件工具分享">软件工具分享</a><a class="postlink " href="/blog/win10-vc-6-0-0xc0000142/" title="win10更新后VC-6-0无法正常运行-0xc0000142">win10更新后VC-6-0无法正常运行-0xc0000142</a></details><details class="group" ><summary>深度学习<span>6</span></summary><a class="postlink " href="/blog/ubuntu16-04-cuda9-0-cudnn7-0-faster-rcnn-tensorflow1-5/" title="Ubuntu16.04+CUDA9.0+CUDNN7.0+Faster RCNN+Tensorflow1.5">Ubuntu16.04+CUDA9.0+CUDNN7.0+Faster RCNN+Tensorflow1.5</a><a class="postlink " href="/blog/object-detection/" title="Object-Detection">Object-Detection</a><a class="postlink " href="/blog/post-4ef437df96/" title="数据集（持续更新）">数据集（持续更新）</a><a class="postlink " href="/blog/top-deep-learning-projects/" title="Top-Deep-Learning-Projects">Top-Deep-Learning-Projects</a><a class="postlink " href="/blog/anaconda-cuda-cudnn-tensorflow-win10/" title="Anaconda+CUDA+CUDNN+Tensorflow在Win10上安装总结">Anaconda+CUDA+CUDNN+Tensorflow在Win10上安装总结</a><a class="postlink " href="/blog/bp/" title="BP神经网络">BP神经网络</a></details><details class="group" ><summary>生活随笔<span>9</span></summary><a class="postlink " href="/blog/steve-jobs-biography/" title="《史蒂夫·乔布斯传》读书笔记">《史蒂夫·乔布斯传》读书笔记</a><a class="postlink " href="/blog/hello-world/" title="hello-world">hello-world</a><a class="postlink " href="/blog/post-212ec90be2/" title="我快要撑不下去了">我快要撑不下去了</a><a class="postlink " href="/blog/post-45a164daac/" title="戳心“乐评”">戳心“乐评”</a><a class="postlink " href="/blog/post-e09a49b76a/" title="鼓楼先生">鼓楼先生</a><a class="postlink " href="/blog/post-f2506f8897/" title="向往">向往</a><a class="postlink " href="/blog/readmefirst/" title="ReadmeFirst">ReadmeFirst</a><a class="postlink " href="/blog/post-341a97426e/" title="写出这些句子的人，我十辈子都追不上了">写出这些句子的人，我十辈子都追不上了</a><a class="postlink " href="/blog/post-b22e82c973/" title="让我留在你身边">让我留在你身边</a></details><details class="group" ><summary>虚拟机<span>1</span></summary><a class="postlink " href="/blog/post-f129bb5e13/" title="虚拟机扩容">虚拟机扩容</a></details></aside>
+
+    <main class="main"><article class="doc"><div class="crumb"><a href="/blog/">博客</a><span> / </span>BigData</div><h1 class="title">有人问你：Doris vs StarRocks vs ClickHouse：新一代MPP引擎的终极对决</h1><div class="meta post-meta"><div class="article-byline"><span>MXSONG</span><span><time datetime="2025-08-12">2025-08-12</time></span><span class="pine-reading-time">约 9 分钟阅读</span></div><div class="article-tags" aria-label="文章标签"><a class="pine-tag-link" href="/tags/StarRocks/" rel="tag"><span># StarRocks</span></a><a class="pine-tag-link" href="/tags/%E5%88%86%E5%B8%83%E5%BC%8F/" rel="tag"><span># 分布式</span></a><a class="pine-tag-link" href="/tags/%E6%95%B0%E6%8D%AE%E4%BB%93%E5%BA%93/" rel="tag"><span># 数据仓库</span></a><a class="pine-tag-link" href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93/" rel="tag"><span># 数据库</span></a><a class="pine-tag-link" href="/tags/%E6%80%A7%E8%83%BD%E5%88%86%E6%9E%90/" rel="tag"><span># 性能分析</span></a></div></div><div class="text"><blockquote>
+<p><strong>来源说明：</strong> 转载整理自 <a href="https://mp.weixin.qq.com/s/5ZElO_-KgkXL_0ahFxVAjw">Doris vs StarRocks vs ClickHouse：新一代MPP引擎的终极对决</a>（原文日期：2025 年 8 月 12 日）。本文保留原文的比较维度，并对部分架构、更新和存算分离表述作版本提示或更正。性能排名、数据量上限、用户数量、商业支持、GitHub Star 等均属于原文判断或历史信息，未经本站独立验证；选型请针对目标版本、部署模式、典型负载与真实数据测试。</p>
+</blockquote>
+<p>随着大数据技术的飞速发展，企业对实时数据分析、高并发查询和复杂分析场景的需求日益增长。传统数据仓库在面对海量数据和高时效性要求时逐渐暴露出性能瓶颈。为此，基于MPP（Massively Parallel Processing，大规模并行处理）架构的新一代分析型数据库应运而生。其中，<strong>Apache Doris、StarRocks</strong> 和 <strong>ClickHouse</strong> 成为当前最受关注的三款开源MPP分析引擎。它们在架构设计、性能表现、使用场景和生态集成方面各有千秋。</p>
+<p>本文将从架构设计、数据模型、查询性能、实时能力、扩展性、运维复杂度、社区生态等多个维度，对 Doris、StarRocks 和 ClickHouse 进行全面、深入的技术对比，帮助开发者和架构师在选型时做出更理性的决策。</p>
+<hr>
+<h2 id="一、背景与定位"><a href="#一、背景与定位" class="headerlink" title="一、背景与定位"></a>一、背景与定位</h2><h3 id="1-1-Apache-Doris"><a href="#1-1-Apache-Doris" class="headerlink" title="1.1 Apache Doris"></a>1.1 Apache Doris</h3><p>Apache Doris（原名为 Palo）是由百度研发并开源的高性能、实时的MPP分析型数据库，2018年进入 Apache 孵化器。其设计目标是提供亚秒级的查询响应，支持高并发、实时数据摄入和多维分析，适用于OLAP场景。</p>
+<p><strong>定位</strong>：易用的实时数仓解决方案，适用于实时分析；TB 级不能视作产品规模上限。</p>
+<h3 id="1-2-StarRocks"><a href="#1-2-StarRocks" class="headerlink" title="1.2 StarRocks"></a>1.2 StarRocks</h3><p>StarRocks 原名 DorisDB，由国内创业公司鼎石科技（现 StarRocks Inc.）在 Apache Doris 基础上深度重构而来，2021年开源。它在Doris的基础上大幅优化了执行引擎、向量化能力和查询优化器，强调“极速分析”。</p>
+<p><strong>定位</strong>：面向企业级的高性能实时分析数据库，适用于高并发、低延迟、复杂查询的场景，目标是替代传统商业数仓。</p>
+<h3 id="1-3-ClickHouse"><a href="#1-3-ClickHouse" class="headerlink" title="1.3 ClickHouse"></a>1.3 ClickHouse</h3><p>ClickHouse 是由俄罗斯Yandex公司于2016年开源的列式存储数据库，专为OLAP设计，以极致的查询性能著称。其核心优势在于单表聚合查询的超高吞吐。</p>
+<p><strong>定位</strong>：超大规模数据（PB级）下的高性能分析引擎，适用于日志分析、监控、用户行为分析等场景。</p>
+<hr>
+<h2 id="二、架构设计对比"><a href="#二、架构设计对比" class="headerlink" title="二、架构设计对比"></a>二、架构设计对比</h2><table>
+<thead>
+<tr>
+<th align="left"><strong>特性</strong></th>
+<th align="left"><strong>Apache Doris</strong></th>
+<th align="left"><strong>StarRocks</strong></th>
+<th align="left"><strong>ClickHouse</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">架构模型</td>
+<td align="left">MPP；支持存算一体和存算分离</td>
+<td align="left">MPP；支持 Shared-Nothing 与 Shared-Data</td>
+<td align="left">分区、分片和分布式查询；视部署和表引擎而定</td>
+</tr>
+<tr>
+<td align="left">存储引擎</td>
+<td align="left">自研列式存储（基于LSM）</td>
+<td align="left">自研列式存储（改进Doris）</td>
+<td align="left">自研列式存储（MergeTree系列）</td>
+</tr>
+<tr>
+<td align="left">计算引擎</td>
+<td align="left">向量化执行（逐步增强）</td>
+<td align="left">全面向量化执行引擎</td>
+<td align="left">高度优化的向量化引擎</td>
+</tr>
+<tr>
+<td align="left">元数据管理</td>
+<td align="left">FE（Frontend）+ BDBJE</td>
+<td align="left">FE + BDB JE；Shared-Data 另有共享数据存储</td>
+<td align="left">分布式元数据与复制协调（视架构）；ClickHouse Keeper &#x2F; ZooKeeper</td>
+</tr>
+<tr>
+<td align="left">数据分布</td>
+<td align="left">分区 + 分桶</td>
+<td align="left">分区 + 分桶</td>
+<td align="left">分区 + 分片</td>
+</tr>
+<tr>
+<td align="left">副本机制</td>
+<td align="left">经典模式下的数据多副本；元数据与数据复制分别处理</td>
+<td align="left">Shared-Nothing 数据多副本；Shared-Data 按共享存储机制</td>
+<td align="left">ReplicatedMergeTree 等，Keeper &#x2F; ZooKeeper 协调</td>
+</tr>
+</tbody></table>
+<h3 id="详细说明："><a href="#详细说明：" class="headerlink" title="详细说明："></a>详细说明：</h3><ul>
+<li><strong>Doris</strong>：经典模式采用 FE（元数据和查询规划）与 BE（存储和执行）架构。Doris 支持向量化执行；从 3.0 起也可选择存算分离部署。</li>
+<li><strong>StarRocks</strong>：在Doris基础上重写了执行引擎，采用全向量化执行模型（Vectorized Engine），并引入CBO（Cost-Based Optimizer）优化器，显著提升复杂查询性能。支持 Shared-Data 存算分离架构；实际对象存储&#x2F;HDFS 支持与特性限制按目标版本确认。</li>
+<li><strong>ClickHouse</strong>：传统自行部署模式可使用分片、Distributed 表及 Keeper&#x2F;ZooKeeper 协调副本；云托管或其他部署模式也可能采用不同的共享存储和元数据机制。其执行引擎高度优化，尤其在单表扫描和聚合上表现出色。</li>
+</ul>
+<hr>
+<h2 id="三、数据模型与写入能力"><a href="#三、数据模型与写入能力" class="headerlink" title="三、数据模型与写入能力"></a>三、数据模型与写入能力</h2><h3 id="3-1-数据模型"><a href="#3-1-数据模型" class="headerlink" title="3.1 数据模型"></a>3.1 数据模型</h3><table>
+<thead>
+<tr>
+<th align="left"><strong>引擎</strong></th>
+<th align="left"><strong>支持模型</strong></th>
+<th align="left"><strong>说明</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">Doris</td>
+<td align="left">Duplicate Key（明细）、Aggregate Key（聚合）、Unique Key（唯一键&#x2F;更新）</td>
+<td align="left">支持主键更新（Unique Key），适合实时更新场景</td>
+</tr>
+<tr>
+<td align="left">StarRocks</td>
+<td align="left">Duplicate Key、Aggregate Key、Unique Key、Primary Key</td>
+<td align="left">支持主键表（Primary Key Table），写入更高效</td>
+</tr>
+<tr>
+<td align="left">ClickHouse</td>
+<td align="left">MergeTree家族（Log, TinyLog, Replacing, Summing, Aggregating, Collapsing, VersionedCollapsing, Graphite等）</td>
+<td align="left">通过不同引擎实现不同语义，需手动处理更新逻辑</td>
+</tr>
+</tbody></table>
+<p><strong>关键差异</strong>：</p>
+<ul>
+<li>Doris 和 StarRocks 提供了更贴近传统数据库的“主键更新”能力，通过对应表模型及导入的 UPSERT 语义支持基于键的更新；不能将其直接等同于 MySQL 的 <code>INSERT ON DUPLICATE KEY UPDATE</code> 语法，具体语法应查对应版本文档。</li>
+<li>ClickHouse 的更新是“异步合并”机制，如 <code>ReplacingMergeTree</code> 依靠后台合并实现最终去重，查询可按引擎语义使用 FINAL 或等价逻辑获取去重结果，成本需实测。适合追加写多、更新相对少的场景。</li>
+</ul>
+<h3 id="3-2-写入性能与实时性"><a href="#3-2-写入性能与实时性" class="headerlink" title="3.2 写入性能与实时性"></a>3.2 写入性能与实时性</h3><table>
+<thead>
+<tr>
+<th align="left"><strong>引擎</strong></th>
+<th align="left"><strong>批量写入</strong></th>
+<th align="left"><strong>实时写入</strong></th>
+<th align="left"><strong>流式摄入</strong></th>
+<th align="left"><strong>事务支持</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">Doris</td>
+<td align="left">高（Broker Load, Stream Load）</td>
+<td align="left">支持（Stream Load）</td>
+<td align="left">支持（通过Flink CDC等）</td>
+<td align="left">导入事务，具体范围按版本</td>
+</tr>
+<tr>
+<td align="left">StarRocks</td>
+<td align="left">极高（Stream Load, Routine Load）</td>
+<td align="left">支持（实际延迟依配置、导入方式与负载）</td>
+<td align="left">可通过 Flink Connector &#x2F; CDC 集成</td>
+<td align="left">支持导入事务及特定 2PC 场景</td>
+</tr>
+<tr>
+<td align="left">ClickHouse</td>
+<td align="left">极高（INSERT, Kafka Engine）</td>
+<td align="left">支持（Kafka Engine）</td>
+<td align="left">原生支持Kafka&#x2F;S3</td>
+<td align="left">存在事务能力与限制，非通用 OLTP 事务</td>
+</tr>
+</tbody></table>
+<p><strong>说明</strong>：</p>
+<ul>
+<li>StarRocks 在写入路径上做了大量优化，支持 Routine Load 自动消费 Kafka 数据，可面向秒级摄入需求进行调优，实际延迟需要测试。</li>
+<li>ClickHouse 的 Kafka Engine 可直接消费 Kafka 消息，具有较高写入吞吐，但仍需评估导入、消费位点、去重及失败恢复语义，避免数据重复。</li>
+<li>Doris 和 StarRocks 支持 <strong>物化视图</strong>，可在合适的定义、优化器及查询匹配条件下预聚合并加速；具体能力依版本与刷新方式。</li>
+</ul>
+<hr>
+<h2 id="四、查询性能对比"><a href="#四、查询性能对比" class="headerlink" title="四、查询性能对比"></a>四、查询性能对比</h2><h3 id="4-1-查询类型支持"><a href="#4-1-查询类型支持" class="headerlink" title="4.1 查询类型支持"></a>4.1 查询类型支持</h3><table>
+<thead>
+<tr>
+<th align="left"><strong>查询类型</strong></th>
+<th align="left"><strong>Doris</strong></th>
+<th align="left"><strong>StarRocks</strong></th>
+<th align="left"><strong>ClickHouse</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">简单聚合（COUNT&#x2F;SUM）</td>
+<td align="left">快</td>
+<td align="left">极快</td>
+<td align="left">极快</td>
+</tr>
+<tr>
+<td align="left">多表JOIN（大表）</td>
+<td align="left">中等（早期较弱）</td>
+<td align="left">极快（CBO + 向量化）</td>
+<td align="left">较弱（依赖手动优化）</td>
+</tr>
+<tr>
+<td align="left">子查询</td>
+<td align="left">支持</td>
+<td align="left">支持（优化较好）</td>
+<td align="left">支持（部分场景性能差）</td>
+</tr>
+<tr>
+<td align="left">窗口函数</td>
+<td align="left">支持</td>
+<td align="left">支持（性能优）</td>
+<td align="left">支持</td>
+</tr>
+<tr>
+<td align="left">高并发查询（&gt;100 QPS）</td>
+<td align="left">中等</td>
+<td align="left">优秀（专为高并发设计）</td>
+<td align="left">一般（资源竞争严重）</td>
+</tr>
+</tbody></table>
+<h3 id="4-2-原文性能参考（TPC-H-100G-场景估算，未验证）"><a href="#4-2-原文性能参考（TPC-H-100G-场景估算，未验证）" class="headerlink" title="4.2 原文性能参考（TPC-H 100G 场景估算，未验证）"></a>4.2 原文性能参考（TPC-H 100G 场景估算，未验证）</h3><table>
+<thead>
+<tr>
+<th align="left"><strong>查询</strong></th>
+<th align="left"><strong>Doris</strong></th>
+<th align="left"><strong>StarRocks</strong></th>
+<th align="left"><strong>ClickHouse</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">Q1（简单聚合）</td>
+<td align="left">1.2s</td>
+<td align="left">0.8s</td>
+<td align="left">0.5s</td>
+</tr>
+<tr>
+<td align="left">Q3（多表JOIN）</td>
+<td align="left">4.5s</td>
+<td align="left">1.8s</td>
+<td align="left">6.2s</td>
+</tr>
+<tr>
+<td align="left">Q6（条件聚合）</td>
+<td align="left">0.6s</td>
+<td align="left">0.4s</td>
+<td align="left">0.3s</td>
+</tr>
+<tr>
+<td align="left">Q7（复杂JOIN）</td>
+<td align="left">8.1s</td>
+<td align="left">2.9s</td>
+<td align="left">10.5s</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>注意：</strong> 原文没有提供可复现的引擎精确版本、硬件、参数、数据生成、表模型、并发、冷&#x2F;热缓存和执行记录，并称数字为典型场景估算。此表仅保留原文参考，不属于本站实测或官方 TPC 基准，也不能作为性能排名或容量承诺。</p>
+</blockquote>
+<p><strong>原文判断（需实测验证）</strong>：</p>
+<ul>
+<li>原文认为 ClickHouse 在单表聚合类查询上表现突出。</li>
+<li>原文认为 StarRocks 的 CBO 与向量化执行有利于复杂 JOIN 和查询；结果受优化器、数据分布及版本影响。</li>
+<li>Doris 的简单和复杂查询性能也应基于同一工作负载、版本及配置测试。</li>
+</ul>
+<hr>
+<h2 id="五、扩展性与运维"><a href="#五、扩展性与运维" class="headerlink" title="五、扩展性与运维"></a>五、扩展性与运维</h2><table>
+<thead>
+<tr>
+<th align="left"><strong>维度</strong></th>
+<th align="left"><strong>Doris</strong></th>
+<th align="left"><strong>StarRocks</strong></th>
+<th align="left"><strong>ClickHouse</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">水平扩展</td>
+<td align="left">支持（BE节点）</td>
+<td align="left">支持（BE节点）</td>
+<td align="left">支持（分布式表）</td>
+</tr>
+<tr>
+<td align="left">自动负载均衡</td>
+<td align="left">支持</td>
+<td align="left">支持</td>
+<td align="left">需手动配置</td>
+</tr>
+<tr>
+<td align="left">故障恢复</td>
+<td align="left">FE 高可用与数据多副本（经典模式）</td>
+<td align="left">FE 高可用；数据恢复机制依部署模式</td>
+<td align="left">副本恢复依赖相应表引擎及 Keeper&#x2F;ZooKeeper 协调</td>
+</tr>
+<tr>
+<td align="left">监控与告警</td>
+<td align="left">Prometheus + Grafana</td>
+<td align="left">Prometheus + Grafana</td>
+<td align="left">Prometheus + Grafana</td>
+</tr>
+<tr>
+<td align="left">备份恢复</td>
+<td align="left">支持（Snapshot）</td>
+<td align="left">支持</td>
+<td align="left">支持备份恢复；复制表不等同独立备份</td>
+</tr>
+<tr>
+<td align="left">存算分离</td>
+<td align="left">3.0 起支持存算分离模式</td>
+<td align="left">Shared-Data（共享存储）</td>
+<td align="left">依具体部署和表引擎，单独的 S3 表引擎不等同完整存算分离</td>
+</tr>
+</tbody></table>
+<p><strong>运维复杂度</strong>：</p>
+<ul>
+<li><strong>Doris</strong>：部署简单，适合中小团队。</li>
+<li><strong>StarRocks</strong>：配置较复杂，但文档完善，企业支持强。</li>
+<li><strong>ClickHouse</strong>：配置项极多，调优难度高，需专业DBA。</li>
+</ul>
+<hr>
+<h2 id="六、生态集成"><a href="#六、生态集成" class="headerlink" title="六、生态集成"></a>六、生态集成</h2><table>
+<thead>
+<tr>
+<th align="left"><strong>生态</strong></th>
+<th align="left"><strong>Doris</strong></th>
+<th align="left"><strong>StarRocks</strong></th>
+<th align="left"><strong>ClickHouse</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">BI工具</td>
+<td align="left">支持（Tableau, Superset）</td>
+<td align="left">支持（JDBC&#x2F;ODBC）</td>
+<td align="left">广泛支持</td>
+</tr>
+<tr>
+<td align="left">数据湖集成</td>
+<td align="left">支持（HDFS, S3）</td>
+<td align="left">支持（S3, Iceberg, Hudi）</td>
+<td align="left">支持（S3, Delta Lake via Databend等）</td>
+</tr>
+<tr>
+<td align="left">Flink CDC</td>
+<td align="left">支持（通过Doris Writer）</td>
+<td align="left">原生支持</td>
+<td align="left">支持（JDBC或Kafka）</td>
+</tr>
+<tr>
+<td align="left">Kafka集成</td>
+<td align="left">原生 Routine Load</td>
+<td align="left">原生 Routine Load</td>
+<td align="left">原生Kafka Engine</td>
+</tr>
+<tr>
+<td align="left">数据共享</td>
+<td align="left">有限</td>
+<td align="left">支持物化视图、外部表</td>
+<td align="left">支持外部表</td>
+</tr>
+</tbody></table>
+<p>原文较为看好 <strong>StarRocks</strong> 的生态集成，支持 Iceberg&#x2F;Hudi 外部表，可直接查询数据湖，实现“湖仓一体”。</p>
+<hr>
+<h2 id="七、适用场景总结"><a href="#七、适用场景总结" class="headerlink" title="七、适用场景总结"></a>七、适用场景总结</h2><table>
+<thead>
+<tr>
+<th align="left"><strong>场景</strong></th>
+<th align="left"><strong>推荐引擎</strong></th>
+<th align="left"><strong>理由</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">实时数仓（高并发、低延迟）</td>
+<td align="left">✅ StarRocks</td>
+<td align="left">CBO + 向量化 + 高并发优化</td>
+</tr>
+<tr>
+<td align="left">日志分析、监控系统</td>
+<td align="left">✅ ClickHouse</td>
+<td align="left">写入吞吐高，聚合查询快</td>
+</tr>
+<tr>
+<td align="left">中小企业BI报表</td>
+<td align="left">✅ Doris</td>
+<td align="left">易部署、成本低、够用</td>
+</tr>
+<tr>
+<td align="left">数据湖查询加速</td>
+<td align="left">✅ StarRocks</td>
+<td align="left">支持外部表，湖仓一体</td>
+</tr>
+<tr>
+<td align="left">大规模数据聚合（PB级）</td>
+<td align="left">✅ ClickHouse</td>
+<td align="left">长于单表扫描与聚合，仍需实测</td>
+</tr>
+<tr>
+<td align="left">需要频繁更新的维度表</td>
+<td align="left">✅ Doris &#x2F; StarRocks</td>
+<td align="left">支持主键更新</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="八、社区与商业支持"><a href="#八、社区与商业支持" class="headerlink" title="八、社区与商业支持"></a>八、社区与商业支持</h2><blockquote>
+<p>下表为原文 2025 年记录，社区活跃度、Star 数量和商业版本名称都会变化，未复核当前状态。</p>
+<table>
+<thead>
+<tr>
+<th align="left"><strong>项目</strong></th>
+<th align="left"><strong>社区活跃度</strong></th>
+<th align="left"><strong>商业公司</strong></th>
+<th align="left"><strong>商业版本</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">Apache Doris</td>
+<td align="left">高（Apache 顶级项目）</td>
+<td align="left">百度、SelectDB等</td>
+<td align="left">有（SelectDB Cloud）</td>
+</tr>
+<tr>
+<td align="left">StarRocks</td>
+<td align="left">极高（GitHub Star &gt; 6.5k）</td>
+<td align="left">StarRocks Inc.</td>
+<td align="left">StarRocks Enterprise</td>
+</tr>
+<tr>
+<td align="left">ClickHouse</td>
+<td align="left">极高（GitHub Star &gt; 25k）</td>
+<td align="left">ClickHouse Inc.</td>
+<td align="left">ClickHouse Cloud</td>
+</tr>
+</tbody></table>
+</blockquote>
+<p><strong>趋势</strong>：</p>
+<ul>
+<li>StarRocks 近年来发展迅猛，被多家中国互联网公司采用（如京东、腾讯、小米）。</li>
+<li>ClickHouse 拥有全球用户基础；原文没有提供可比较的市场统计数据。</li>
+<li>Doris 在国内政企市场有较强渗透。</li>
+</ul>
+<hr>
+<h2 id="九、总结：谁是“终极”赢家？（原文倾向）"><a href="#九、总结：谁是“终极”赢家？（原文倾向）" class="headerlink" title="九、总结：谁是“终极”赢家？（原文倾向）"></a>九、总结：谁是“终极”赢家？（原文倾向）</h2><table>
+<thead>
+<tr>
+<th align="left"><strong>维度</strong></th>
+<th align="left"><strong>原文建议关注</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">极致查询性能（单表）</td>
+<td align="left">ClickHouse</td>
+</tr>
+<tr>
+<td align="left">复杂查询与高并发</td>
+<td align="left">StarRocks</td>
+</tr>
+<tr>
+<td align="left">易用性与部署成本</td>
+<td align="left">Doris</td>
+</tr>
+<tr>
+<td align="left">实时更新支持</td>
+<td align="left">StarRocks &#x2F; Doris</td>
+</tr>
+<tr>
+<td align="left">生态与湖仓一体</td>
+<td align="left">StarRocks</td>
+</tr>
+<tr>
+<td align="left">社区活跃度</td>
+<td align="left">ClickHouse</td>
+</tr>
+</tbody></table>
+<p><strong>没有绝对的“终极”赢家</strong>，上表和推荐场景只是原文的选型倾向，不是由统一可复现基准得出的结论。选择应基于具体业务需求：</p>
+<ul>
+<li>如果你追求<strong>极致性能</strong>且数据以追加为主，<strong>ClickHouse</strong> 是首选。</li>
+<li>如果你需要<strong>高并发、复杂查询、实时更新</strong>，<strong>StarRocks</strong> 更合适。</li>
+<li>如果你希望<strong>快速上线、低成本运维</strong>，<strong>Doris</strong> 是稳妥选择。</li>
+</ul>
+<hr>
+<h2 id="十、未来展望"><a href="#十、未来展望" class="headerlink" title="十、未来展望"></a>十、未来展望</h2><ul>
+<li><strong>向量化执行</strong>已成为标配，三者均在持续优化。</li>
+<li><strong>存算分离</strong>是大趋势，三者相关部署形态、实现方法和功能限制各不相同。</li>
+<li><strong>AI+数据库</strong>：原文提及查询优化与向量检索方向，具体功能、成熟度及版本支持需查各自项目发布说明。</li>
+<li><strong>标准化</strong>：三者均支持 ANSI SQL，兼容性逐步提升。</li>
+</ul>
+<p>未来，这三款引擎将在“性能、实时性、易用性、生态”四个维度持续竞争，推动实时分析技术不断演进。</p>
+<h2 id="官方技术文档参考"><a href="#官方技术文档参考" class="headerlink" title="官方技术文档参考"></a>官方技术文档参考</h2><ul>
+<li><a href="https://doris.apache.org/docs/3.x/compute-storage-decoupled/overview/">Apache Doris 3.x：存算分离架构</a></li>
+<li><a href="https://doris.apache.org/docs/3.x/data-operate/update/update-of-unique-model/">Apache Doris 3.x：Unique Key 模型更新</a></li>
+<li><a href="https://docs.starrocks.io/docs/introduction/Architecture/">StarRocks：体系架构</a></li>
+<li><a href="https://docs.starrocks.io/docs/table_design/table_types/primary_key_table/">StarRocks：主键表</a></li>
+<li><a href="https://docs.starrocks.io/docs/loading/SQL_transaction/">StarRocks：SQL 事务与限制</a></li>
+<li><a href="https://clickhouse.com/docs/reference/engines/table-engines/mergetree-family/mergetree">ClickHouse：MergeTree 家族</a></li>
+<li><a href="https://clickhouse.com/docs/concepts/features/operations/update/overview">ClickHouse：更新语义</a></li>
+<li><a href="https://clickhouse.com/docs/products/cloud/features/infrastructure/shared-merge-tree">ClickHouse Cloud：SharedMergeTree</a></li>
+</ul>
+<div class="article-meta-bottom"><div class="metrics"><span>发布于 2025-08-12</span><span title="页面访问量">阅读量 <span id="busuanzi_value_page_pv" aria-live="polite" aria-label="统计中…">—</span></span></div><div class="meta-actions"><button class="share-button" data-url="https://hexo.mxsong.com/blog/doris-starrocks-clickhouse/">分享文章</button><button class="copy-link" data-url="https://hexo.mxsong.com/blog/doris-starrocks-clickhouse/">复制链接</button></div></div><div class="foot"><a href="/blog/data-warehouse-layer-design/">← 数据仓库分层设计：ODS/DWD/DWS/ADS 到底该怎么划边界？</a><a href="/blog/paimon-evolution/">当流计算邂逅数据湖：Paimon 的前生今世 →</a></div><section class="comments-panel"><h2>评论</h2><p class="comments-note">使用 GitHub 登录后可发表留言。</p><div class="giscus"></div><script src="https://giscus.app/client.js" data-repo="dreamay/pine-comments" data-repo-id="R_kgDOWiRxZw" data-category="Announcements" data-category-id="DIC_kwDOWiRxZ84DOZud" data-mapping="specific" data-term="doris-starrocks-clickhouse" data-strict="1" data-reactions-enabled="1" data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section><footer class="sitefooter sitefooter-with-pv pine-footer-full"><span class="footer-identity"><span class="footer-mark"><svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M32 7c-3 8-15 13-20 24-7 15 5 26 20 26s27-11 20-26C47 20 35 15 32 7Z" fill="currentColor" opacity=".14"/><path d="M32 7c-3 8-15 13-20 24-7 15 5 26 20 26s27-11 20-26C47 20 35 15 32 7Z" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/><path d="M25 20l7 5 7-5M16 30l8 6 8-6 8 6 8-6M15 41l9 6 8-6 8 6 9-6M24 51l8 5 8-5" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg> MXSONG · 松果博客</span><span class="footer-copyright"><a href="https://mxsong.com/" rel="noopener noreferrer">© 2026 MXSONG</a></span><span class="pine-site-pv">全站访问量 <span id="busuanzi_value_site_pv" aria-live="polite" aria-label="统计中…">—</span></span></span><span class="pine-footer-right"><a class="pine-rss" href="/index.xml" type="application/rss+xml"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="5" cy="19" r="1.5" fill="currentColor" stroke="none"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg> <span>RSS</span></a> <span class="pine-footer-credit">Powered by <a href="https://hexo.io/" rel="noopener noreferrer">Hexo</a> · <a href="https://github.com/dreamay/hexo-theme-pine" rel="noopener noreferrer">Theme Pine</a></span></span></footer></div></article></main>
+    <aside class="toc" id="pine-toc"><h3>本文目录</h3><a class="level2" href="#一、背景与定位">一、背景与定位</a><a class="level3" href="#1-1-Apache-Doris">1.1 Apache Doris</a><a class="level3" href="#1-2-StarRocks">1.2 StarRocks</a><a class="level3" href="#1-3-ClickHouse">1.3 ClickHouse</a><a class="level2" href="#二、架构设计对比">二、架构设计对比</a><a class="level3" href="#详细说明：">详细说明：</a><a class="level2" href="#三、数据模型与写入能力">三、数据模型与写入能力</a><a class="level3" href="#3-1-数据模型">3.1 数据模型</a><a class="level3" href="#3-2-写入性能与实时性">3.2 写入性能与实时性</a><a class="level2" href="#四、查询性能对比">四、查询性能对比</a><a class="level3" href="#4-1-查询类型支持">4.1 查询类型支持</a><a class="level3" href="#4-2-原文性能参考（TPC-H-100G-场景估算，未验证）">4.2 原文性能参考（TPC-H 100G 场景估算，未验证）</a><a class="level2" href="#五、扩展性与运维">五、扩展性与运维</a><a class="level2" href="#六、生态集成">六、生态集成</a><a class="level2" href="#七、适用场景总结">七、适用场景总结</a><a class="level2" href="#八、社区与商业支持">八、社区与商业支持</a><a class="level2" href="#九、总结：谁是“终极”赢家？（原文倾向）">九、总结：谁是“终极”赢家？（原文倾向）</a><a class="level2" href="#十、未来展望">十、未来展望</a><a class="level2" href="#官方技术文档参考">官方技术文档参考</a></aside>
+  </div>
+  
+  <button class="pine-back-to-top" type="button" aria-label="回到顶部" title="回到顶部" hidden>
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6M5 4h14"/></svg>
+  </button>
+  
+  <script src="/js/pine.js" data-pine-strings="{&#34;copy_code&#34;:&#34;复制代码&#34;,&#34;copied&#34;:&#34;已复制&#34;,&#34;copy_manual&#34;:&#34;请手动选择复制&#34;,&#34;collapse_all&#34;:&#34;全部折叠&#34;,&#34;expand_all&#34;:&#34;全部展开&#34;,&#34;collapse_directory&#34;:&#34;收起目录&#34;,&#34;expand_directory&#34;:&#34;展开目录&#34;,&#34;link_copied&#34;:&#34;链接已复制&#34;,&#34;copy_address&#34;:&#34;请复制地址栏链接&#34;,&#34;share&#34;:&#34;分享文章&#34;,&#34;copy_link&#34;:&#34;复制链接&#34;,&#34;unavailable&#34;:&#34;暂不可用&#34;,&#34;diagram_source&#34;:&#34;查看图表源码&#34;,&#34;search_loading&#34;:&#34;正在加载全文搜索…&#34;,&#34;search_results&#34;:&#34;搜索结果&#34;,&#34;search_empty&#34;:&#34;未找到相关文章。&#34;,&#34;search_fallback&#34;:&#34;全文搜索暂不可用，已显示标题匹配结果。&#34;,&#34;switch_to_dark&#34;:&#34;切换到深色模式&#34;,&#34;switch_to_light&#34;:&#34;切换到浅色模式&#34;,&#34;open_menu&#34;:&#34;菜单&#34;,&#34;close&#34;:&#34;关闭&#34;,&#34;search_title&#34;:&#34;搜索&#34;,&#34;toc&#34;:&#34;本文目录&#34;,&#34;counting&#34;:&#34;统计中…&#34;,&#34;view_image&#34;:&#34;查看原图&#34;,&#34;directory&#34;:&#34;博客目录&#34;}" defer></script>
+</body>
+</html>
